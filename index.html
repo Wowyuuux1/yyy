@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>错题整理助手 · AI 错题总结与复习</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --line: #e5e9f2;
+    --line-strong: #d5dbe7;
+    --text: #1f2937;
+    --text-2: #374151;
+    --muted: #6b7280;
+    --faint: #9aa3b2;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-weak: #eaf1ff;
+    --danger: #dc2626;
+    --danger-weak: #fef2f2;
+    --ok: #047857;
+    --ok-weak: #e8f8f1;
+    --warn: #c2410c;
+    --warn-weak: #fff3e6;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 1px 3px rgba(16, 24, 40, .06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", Arial, sans-serif;
+    background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: 14px; color: inherit; }
+  button { cursor: pointer; }
+
+  /* ===== 顶栏 ===== */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    height: 60px; background: var(--card); border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 12px; padding: 0 28px;
+  }
+  .logo {
+    width: 32px; height: 32px; border-radius: 9px; background: var(--primary); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px; flex: none;
+  }
+  .brand { font-size: 17px; font-weight: 700; letter-spacing: .5px; white-space: nowrap; }
+  .sub { color: var(--muted); font-size: 12px; margin-left: 2px; white-space: nowrap; }
+  .nav { margin-left: auto; display: flex; gap: 6px; }
+  .tab {
+    padding: 7px 16px; border-radius: 9px; color: var(--muted); font-size: 14px;
+    text-decoration: none; white-space: nowrap; transition: background .15s, color .15s;
+  }
+  .tab:hover { background: #f3f5fa; color: var(--text); }
+  .tab.active { background: var(--primary-weak); color: var(--primary-dark); font-weight: 700; }
+  .icon-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+    border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--text-2);
+    margin-left: 8px; white-space: nowrap;
+  }
+  .icon-btn:hover { border-color: #c7d2e5; background: #f9fbff; }
+  .icon-btn svg { width: 15px; height: 15px; }
+
+  /* ===== 页面容器 ===== */
+  main { max-width: 1120px; margin: 0 auto; padding: 22px 20px 48px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px 22px; box-shadow: var(--shadow);
+  }
+  .card h2 { font-size: 15px; font-weight: 700; margin-bottom: 14px; }
+  .grid-2 { display: grid; grid-template-columns: 1.04fr 1fr; gap: 18px; align-items: start; }
+
+  /* ===== 表单 ===== */
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; }
+  .req { color: var(--danger); margin-left: 2px; }
+  .opt { color: var(--faint); font-weight: 400; }
+  select, textarea, input[type=text], input[type=password] {
+    width: 100%; border: 1px solid var(--line-strong); border-radius: 9px;
+    padding: 9px 11px; background: #fff; outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  select:focus, textarea:focus, input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+  textarea { resize: vertical; min-height: 88px; line-height: 1.65; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 0; border-radius: 9px; padding: 10px 18px; font-size: 14px;
+    transition: background .15s, opacity .15s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; font-weight: 700; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-primary:disabled, .btn-soft:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-soft { background: #eef2f9; color: var(--text-2); margin-left: 8px; }
+  .btn-soft:hover:enabled { background: #e4ebf6; }
+  .btn-link { background: none; border: 0; color: var(--primary); padding: 0 2px; font-size: 13px; }
+  .btn-link.danger { color: var(--danger); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .hint { color: var(--faint); font-size: 12px; margin-top: 10px; }
+  .form-error {
+    display: none; margin-bottom: 12px; padding: 8px 12px; border-radius: 8px;
+    background: var(--danger-weak); color: #b91c1c; font-size: 13px; line-height: 1.5;
+  }
+  .form-error.show { display: block; }
+
+  /* ===== 分析结果 ===== */
+  .result-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .result-head .t { font-size: 15px; font-weight: 700; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .badge-warn { background: var(--danger-weak); color: #b91c1c; }
+  .badge-demo { background: #eef2ff; color: #4338ca; }
+  .mode-tip {
+    margin-bottom: 16px; padding: 10px 14px; border-radius: 10px;
+    background: #eef4ff; border: 1px solid #cfdffb; color: #1e40af;
+    font-size: 13px; line-height: 1.6;
+  }
+  .mode-tip b { font-weight: 700; }
+  .badge-math { background: var(--primary-weak); color: var(--primary-dark); }
+  .badge-c { background: var(--ok-weak); color: var(--ok); }
+  .badge-eng { background: var(--warn-weak); color: var(--warn); }
+  .badge-other { background: #f1f5f9; color: #475569; }
+  .tag { display: inline-block; background: #f1f5f9; color: #475569; border-radius: 6px; padding: 2px 8px; font-size: 12px; margin: 3px 6px 0 0; }
+  .sec { margin-top: 14px; }
+  .sec .st { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); flex: none; }
+  .sec p { color: var(--text-2); line-height: 1.8; white-space: pre-wrap; word-break: break-word; }
+  .sec ol { padding-left: 20px; color: var(--text-2); line-height: 1.9; word-break: break-word; }
+  .qbox { background: #f8fafc; border-left: 3px solid var(--primary); border-radius: 6px; padding: 10px 12px; color: var(--text-2); line-height: 1.8; white-space: pre-wrap; word-break: break-word; }
+  .result-foot { color: var(--faint); font-size: 12px; margin-top: 14px; }
+  .empty {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; color: var(--faint); padding: 34px 10px; gap: 8px; font-size: 13px; line-height: 1.8;
+  }
+  .empty svg { width: 40px; height: 40px; opacity: .55; }
+  .spinner {
+    width: 22px; height: 22px; border: 3px solid #dbe4f5; border-top-color: var(--primary);
+    border-radius: 50%; animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .raw-box { margin-top: 10px; background: #f3f4f6; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 12px; color: #4b5563; white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow: auto; }
+
+  /* ===== 错题本 ===== */
+  .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .chip { padding: 6px 14px; border-radius: 999px; background: #fff; border: 1px solid #d9dfeb; color: #4b5563; font-size: 13px; }
+  .chip:hover { border-color: #b9c6dd; }
+  .chip.on { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+  .toolbar .search { margin-left: auto; width: 240px; max-width: 100%; flex: none; }
+  .item { background: #fff; border: 1px solid var(--line); border-radius: 11px; padding: 14px 16px; margin-bottom: 10px; box-shadow: var(--shadow); }
+  .item .top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .item .date { margin-left: auto; color: var(--faint); font-size: 12px; white-space: nowrap; }
+  .item .q { color: #111827; font-weight: 700; line-height: 1.7; word-break: break-word; }
+  .item .meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .item .ops { display: flex; gap: 14px; margin-top: 8px; align-items: center; }
+  .detail { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 4px; display: none; }
+  .detail.open { display: block; }
+  .detail .kv { margin-top: 10px; font-size: 13px; color: var(--text-2); line-height: 1.75; white-space: pre-wrap; word-break: break-word; }
+  .detail .kv b { color: var(--text); }
+
+  /* ===== 复习统计 ===== */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+  .kpi { background: #fff; border: 1px solid var(--line); border-radius: 11px; padding: 14px 16px; box-shadow: var(--shadow); }
+  .kpi .n { font-size: 26px; font-weight: 700; color: var(--primary-dark); line-height: 1.3; }
+  .kpi .l { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .bar-row .name { width: 160px; flex: none; font-size: 13px; color: var(--text-2); text-align: right; word-break: break-all; }
+  .bar-track { flex: 1; background: #eef2f9; height: 16px; border-radius: 8px; overflow: hidden; min-width: 60px; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #60a5fa, #2563eb); border-radius: 8px; transition: width .3s; }
+  .bar-row .val { width: 42px; flex: none; font-size: 12px; color: var(--muted); }
+  .tip-box { background: var(--primary-weak); border-radius: 9px; padding: 11px 13px; color: #1e40af; font-size: 13px; line-height: 1.8; }
+
+  /* ===== 弹窗 ===== */
+  .mask { position: fixed; inset: 0; background: rgba(15, 23, 42, .42); display: none; align-items: center; justify-content: center; z-index: 40; padding: 16px; }
+  .mask.show { display: flex; }
+  .dialog { width: 100%; max-width: 480px; background: #fff; border-radius: 14px; padding: 22px 22px 18px; box-shadow: 0 20px 50px rgba(15, 23, 42, .25); }
+  .dialog h3 { font-size: 16px; margin-bottom: 4px; }
+  .dialog .note { color: var(--muted); font-size: 12.5px; line-height: 1.7; margin-bottom: 14px; }
+  .dialog .dialog-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+  .dialog .btn-soft { margin-left: 0; }
+  .key-row { display: flex; gap: 8px; }
+  .key-row input { flex: 1; }
+  .key-row .btn-soft { margin-left: 0; padding: 0 12px; white-space: nowrap; }
+
+  /* ===== 轻提示 ===== */
+  .toast {
+    position: fixed; left: 50%; bottom: 34px; transform: translate(-50%, 20px);
+    background: #111827; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 13px;
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 60; max-width: 86vw;
+  }
+  .toast.show { opacity: .94; transform: translate(-50%, 0); }
+
+  @media (max-width: 880px) {
+    .topbar { padding: 0 14px; gap: 8px; }
+    .sub { display: none; }
+    main { padding: 16px 12px 40px; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .row-2 { grid-template-columns: 1fr; }
+    .search { margin-left: 0; width: 100%; }
+    .bar-row .name { width: 110px; }
+    .brand { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 顶栏 ===== -->
+<header class="topbar">
+  <div class="logo">错</div>
+  <div class="brand">错题整理助手</div>
+  <div class="sub">AI 错题总结与复习</div>
+  <nav class="nav">
+    <a class="tab" href="#/entry" data-page="entry">错题录入</a>
+    <a class="tab" href="#/book" data-page="book">错题本</a>
+    <a class="tab" href="#/stats" data-page="stats">复习统计</a>
+  </nav>
+  <button class="icon-btn" id="settingsBtn" type="button" title="接口设置">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+    设置
+  </button>
+</header>
+
+<main>
+  <!-- ===== 视图：错题录入 ===== -->
+  <section class="page" id="page-entry">
+    <div class="mode-tip" id="modeTip" style="display:none">
+      <b>当前为演示模式：</b>还没有填写 API Key，点「AI 帮我分析」会用本地规则生成一份示例结果（不调用大模型、不花钱），流程和真实版完全一样。想用真正的 AI 分析，点右上角「设置」填自己的 API Key；不填也可以直接用。
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h2>录入一道错题</h2>
+        <div class="form-error" id="formError"></div>
+
+        <div class="field">
+          <label for="subject">学科<span class="req">*</span></label>
+          <select id="subject">
+            <option value="高等数学">高等数学</option>
+            <option value="C 语言">C 语言</option>
+            <option value="大学英语">大学英语</option>
+            <option value="线性代数">线性代数</option>
+            <option value="数据结构">数据结构</option>
+            <option value="大学物理">大学物理</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="question">题目内容<span class="req">*</span></label>
+          <textarea id="question" placeholder="例如：求不定积分 ∫ x²·√(x²-4) dx"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="myAnswer">我的答案 / 错误过程<span class="req">*</span></label>
+          <textarea id="myAnswer" placeholder="写出你当时的解法，或者卡在哪一步。AI 会结合你的作答分析错因。"></textarea>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="remark">错误原因备注<span class="opt">（可选）</span></label>
+            <input type="text" id="remark" placeholder="例如：换元后忘了回代">
+          </div>
+          <div class="field">
+            <label for="tags">标签<span class="opt">（可选，逗号分隔）</span></label>
+            <input type="text" id="tags" placeholder="例如：不定积分,三角代换">
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="analyzeBtn" type="button">AI 帮我分析</button>
+          <button class="btn btn-soft" id="saveBtn" type="button" disabled>保存到错题本</button>
+          <button class="btn btn-soft" id="clearBtn" type="button" style="margin-left:0">清空</button>
+          <button class="btn btn-soft" id="sampleBtn" type="button" style="margin-left:0">填入示例题</button>
+        </div>
+        <div class="hint">分析结果由大模型生成，仅供复习参考；请先确认题目内容完整再提交。</div>
+      </div>
+
+      <div class="card" id="resultCard">
+        <div class="result-head">
+          <span class="t">AI 分析结果</span>
+        </div>
+        <div id="resultBody">
+          <div class="empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+            在左侧填写题目和作答，点击「AI 帮我分析」<br>分析结果会显示在这里
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：错题本 ===== -->
+  <section class="page" id="page-book">
+    <div class="toolbar">
+      <div id="subjectChips" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      <input class="search" type="text" id="searchInput" placeholder="搜索题目、知识点或标签">
+    </div>
+    <div id="bookList"></div>
+  </section>
+
+  <!-- ===== 视图：复习统计 ===== -->
+  <section class="page" id="page-stats">
+    <div class="kpis">
+      <div class="kpi"><div class="n" id="kTotal">0</div><div class="l">错题总数</div></div>
+      <div class="kpi"><div class="n" id="kSubjects">0</div><div class="l">涉及学科</div></div>
+      <div class="kpi"><div class="n" id="kPoints">0</div><div class="l">知识点标签</div></div>
+      <div class="kpi"><div class="n" id="kCalc">0%</div><div class="l">计算类错误占比</div></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h2>高频知识点（按错题出现次数）</h2>
+      <div id="pointBars"></div>
+      <div class="result-foot" id="pointNote"></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h2>各学科错题分布</h2>
+        <div id="subjectBars"></div>
+      </div>
+      <div class="card">
+        <h2>复习建议</h2>
+        <div class="tip-box" id="tipBox">还没有错题数据，先去录入几道错题吧。</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ===== 设置弹窗 ===== -->
+<div class="mask" id="settingsMask">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <h3 id="dlgTitle">接口设置</h3>
+    <div class="note">
+      API Key 选填：不填就是「演示模式」，分析结果由本地规则生成，不调用大模型、不花钱。
+      填写 DeepSeek 的 API Key 后即可获得真实的 AI 分析（在 platform.deepseek.com 的 API keys 页面创建）；密钥只保存在本机浏览器中。
+      如需使用通义千问、硅基流动等其他 OpenAI 兼容接口，修改下面的接口地址和模型名称即可。别人打开同一链接时，用的是他们自己浏览器里的设置和数据，互不影响。
+    </div>
+    <div class="field">
+      <label for="cfgKey">API Key</label>
+      <div class="key-row">
+        <input type="password" id="cfgKey" placeholder="sk-..." autocomplete="off">
+        <button class="btn btn-soft" type="button" id="toggleKey" style="margin-left:0;padding:0 12px">显示</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="cfgUrl">接口地址</label>
+      <input type="text" id="cfgUrl" placeholder="https://api.deepseek.com/chat/completions">
+    </div>
+    <div class="field">
+      <label for="cfgModel">模型名称</label>
+      <input type="text" id="cfgModel" placeholder="deepseek-chat">
+    </div>
+    <div class="dialog-foot">
+      <button class="btn btn-soft" type="button" id="cancelSettings" style="margin-left:0">取消</button>
+      <button class="btn btn-primary" type="button" id="saveSettings">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+ * 错题整理助手 · 单文件前端
+ * 结构：常量与提示词 → 本地存储 → 模型调用 → 录入视图
+ *       → 错题本视图 → 复习统计视图 → 设置与路由
+ * ========================================================= */
+
+/* ---------- 常量 ---------- */
+const STORE_KEY = 'wq_items';       /* 错题数组的 localStorage 键（报告 4.4 节） */
+const CFG_KEY = 'wq_config';        /* 接口配置的 localStorage 键 */
+const DEFAULT_CFG = {
+  apiKey: '',
+  apiUrl: 'https://api.deepseek.com/chat/completions',
+  model: 'deepseek-chat'
+};
+const SUBJECTS = ['高等数学', 'C 语言', '大学英语', '线性代数', '数据结构', '大学物理', '其他'];
+const ERROR_TYPES = ['概念不清', '公式记错', '计算失误', '审题不清', '边界条件错误', '语法混淆', '方法未完成', '其他'];
+
+/* 系统提示词（v4）：固定角色、任务与输出格式 */
+const SYSTEM_PROMPT = `你是一名耐心、严谨的大学课程助教。用户会给你一道错题、自己的作答以及备注。
+请完成以下任务：
+1. 判断错误类型，只能从以下选项中选择一项：概念不清、公式记错、计算失误、审题不清、边界条件错误、语法混淆、方法未完成、其他；
+2. 列出本题考查的知识点，2～4 个，使用课程中的标准术语；
+3. 分析错误原因：先判断作答从哪一步开始偏离，再给出结论，不要只重复正确答案；
+4. 给出 2～4 条可执行的复习要点；
+5. 设计 1 道同类型的巩固练习，不给出答案。
+要求：只输出一个 JSON 对象，不要输出 Markdown 代码块或多余解释；每个字段的说明不超过 120 字；
+若题目信息不足以判断，请在 reason 字段中明确说明，不要臆测。
+输出字段：errorType（字符串）, knowledgePoints（字符串数组）, reason（字符串）, reviewPoints（字符串数组）, practice（字符串）。
+
+示例输入：
+学科：C 语言
+题目：求一维数组中最大元素及其下标
+我的作答：for(i=1;i<=n;i++) if(a[i]>max) max=a[i];
+备注：没有记录下标
+
+示例输出：
+{"errorType":"边界条件错误","knowledgePoints":["数组遍历","打擂台算法","下标记录"],"reason":"循环条件从 i=1 到 i<=n 会访问越界元素 a[n]，且找到更大值后只更新了最大值，没有同时记录其下标。","reviewPoints":["遍历长度为 n 的数组，下标范围是 0 到 n-1","更新最大值时必须同步记录下标","先手动模拟一次边界数据检查循环条件"],"practice":"编写程序输出一个整型数组中的最小值及其下标。"}`;
+
+/* ---------- 通用工具 ---------- */
+function $(id) { return document.getElementById(id); }
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+function formatTime(d) {
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' '
+       + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+
+function subjectBadgeClass(subject) {
+  if (subject === '高等数学' || subject === '线性代数') return 'badge-math';
+  if (subject === 'C 语言' || subject === '数据结构') return 'badge-c';
+  if (subject === '大学英语') return 'badge-eng';
+  return 'badge-other';
+}
+
+/* ---------- 本地存储：错题 ---------- */
+function loadItems() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    return [];
+  }
+}
+function saveItems(list) {
+  localStorage.setItem(STORE_KEY, JSON.stringify(list));
+}
+function saveItem(item) {
+  const list = loadItems();
+  list.unshift(item);                     /* 新错题放在最前 */
+  saveItems(list);
+}
+function deleteItem(id) {
+  const list = loadItems().filter(it => it.id !== id);
+  saveItems(list);
+}
+
+/* ---------- 本地存储：接口配置 ---------- */
+function getConfig() {
+  try {
+    const cfg = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
+    return Object.assign({}, DEFAULT_CFG, cfg || {});
+  } catch (e) {
+    return Object.assign({}, DEFAULT_CFG);
+  }
+}
+function saveConfig(cfg) {
+  localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+}
+
+/* ---------- 模型调用与结果解析 ---------- */
+function normalizeAnalysis(obj) {
+  const o = obj && typeof obj === 'object' ? obj : {};
+  let errorType = typeof o.errorType === 'string' ? o.errorType.trim() : '';
+  if (!ERROR_TYPES.includes(errorType)) errorType = errorType ? errorType.slice(0, 12) : '其他';
+  const toList = (v, n) => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim()).slice(0, n) : [];
+  return {
+    errorType: errorType,
+    knowledgePoints: toList(o.knowledgePoints, 4),
+    reason: typeof o.reason === 'string' && o.reason.trim() ? o.reason.trim() : '模型未返回错误原因。',
+    reviewPoints: toList(o.reviewPoints, 4),
+    practice: typeof o.practice === 'string' ? o.practice.trim() : ''
+  };
+}
+
+/* 核心调用：失败重试一次、去掉代码块围栏、解析异常处理（对应报告 4.5.2） */
+async function analyzeQuestion(item, cfg) {
+  const user = `学科：${item.subject}\n题目：${item.question}\n我的作答：${item.myAnswer}\n备注：${item.remark || '无'}`;
+  let lastMsg = '请求失败，请稍后重试';
+  let lastRaw = '';
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 30000);
+    try {
+      const res = await fetch(cfg.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.apiKey },
+        body: JSON.stringify({
+          model: cfg.model,
+          temperature: 0.3,
+          messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: user }]
+        }),
+        signal: ctrl.signal
+      });
+      clearTimeout(timer);
+
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) {
+          return { ok: false, msg: 'API Key 无效或没有权限，请点击右上角「设置」检查密钥。' };
+        }
+        if (res.status === 402) return { ok: false, msg: '接口账户余额不足，请检查 API 账户。' };
+        lastMsg = '接口返回错误（HTTP ' + res.status + '），请稍后重试。';
+        continue;
+      }
+
+      const data = await res.json();
+      let text = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+      text = text.replace(/```json|```/g, '').trim();          /* 去掉代码块标记 */
+      const s = text.indexOf('{'), e = text.lastIndexOf('}');
+      if (s >= 0 && e > s) text = text.slice(s, e + 1);
+
+      try {
+        return { ok: true, data: normalizeAnalysis(JSON.parse(text)) };
+      } catch (err) {
+        lastMsg = '模型返回内容无法解析为 JSON，正在重试…';
+        lastRaw = text;
+        continue;                                              /* 解析失败则重试 */
+      }
+    } catch (err) {
+      clearTimeout(timer);
+      if (err && err.name === 'AbortError') { lastMsg = '请求超时（30 秒），请检查网络后重试。'; continue; }
+      lastMsg = '网络异常：' + (err && err.message ? err.message : '请检查网络连接') ;
+    }
+  }
+  return { ok: false, msg: lastMsg, raw: lastRaw };
+}
+
+/* ---------- 演示模式：不调用大模型的本地规则分析 ---------- */
+const SUBJECT_KP = {
+  '高等数学': ['函数与极限', '导数与微分'],
+  'C 语言': ['基本语法', '程序控制结构'],
+  '大学英语': ['时态', '固定搭配'],
+  '线性代数': ['矩阵运算', '初等变换'],
+  '数据结构': ['逻辑结构', '存储结构'],
+  '大学物理': ['基本概念', '受力分析'],
+  '其他': ['基础概念', '解题步骤']
+};
+const DEMO_RULES = [
+  { re: /积分|∫|不定积分|定积分|dx|换元|分部/,
+    type: '公式记错', kp: ['不定积分', '换元积分法', '基本积分公式'],
+    reason: '换元时没有把 dx 一起换成新的微分，或者算完忘记回代原变量、漏写常数 C，是这类题最常见的丢分点。',
+    review: ['换元先写 u = g(x)，再求 du = g′(x)dx，把 dx 整体替换',
+             '熟记基本积分表，含根号时考虑三角代换',
+             '不定积分结果要加 C，定积分最后要回代上下限'],
+    practice: '计算不定积分 ∫ x·√(1+x²) dx。' },
+  { re: /极限|lim|导数|求导|dy\/dx|微分|连续/,
+    type: '概念不清', kp: ['极限', '导数定义', '求导公式'],
+    reason: '对极限或导数的定义理解不到位，直接套了结论，没有先判断式子属于哪种类型（0/0、∞/∞ 等）再选方法。',
+    review: ['先判断极限类型，再决定用约分、有理化还是等价无穷小',
+             '导数定义式 f′(x₀)=lim [f(x)-f(x₀)]/(x-x₀) 要会写',
+             '求导后检查一遍复合函数的内层是否也求了导'],
+    practice: '求极限 lim(x→0) (sin 3x)/x，并写出每一步依据。' },
+  { re: /矩阵|行列式|特征值|特征向量|向量组|秩/,
+    type: '计算失误', kp: ['矩阵运算', '初等行变换', '行列式性质'],
+    reason: '在做初等行变换时把某一行乘的倍数只写在一项上，或交换两行后忘记变号，导致后面结果整体出错。',
+    review: ['行变换是对整行每一项同时操作，不能漏项',
+             '交换两行行列式变号，某行乘 k 则行列式乘 k',
+             '算完代回原方程组验算一遍'],
+    practice: '求矩阵 2×2 的行列式并写出计算过程（如 [[3,1],[2,4]]）。' },
+  { re: /数组|指针|for\s*\(|while|scanf|printf|循环|排序|下标/,
+    type: '边界条件错误', kp: ['数组遍历', '循环控制', '下标范围'],
+    reason: '循环条件多算或少算了一次，访问了数组范围之外的元素；或者找到目标后只更新了值，没有同时记录下标等其他信息。',
+    review: ['长度为 n 的数组，下标范围是 0 到 n-1',
+             '先手动模拟第一轮和最后一轮，检查循环边界',
+             '更新最值时要把相关的信息（如下标）一起更新'],
+    practice: '编写程序输出一个整型数组中的最小值及其下标。' },
+  { re: /指针|malloc|free|结构体|链表|栈|队列|递归/,
+    type: '概念不清', kp: ['指针与地址', '内存管理', '递归调用'],
+    reason: '没有理清变量、地址和指针的关系，修改的是指针指向的值还是指针本身混淆了，导致结果和预期不一致。',
+    review: ['分清 p、*p、&p 各代表什么',
+             '动态申请的内存使用完要 free，并且只 free 一次',
+             '写递归先写出口条件，再写递推关系'],
+    practice: '用指针编写函数交换两个整型变量的值。' },
+  { re: /字符串|strlen|strcpy|strcmp|字符数组|单词|翻译|作文|时态|从句|英语/,
+    type: '语法混淆', kp: ['语法规则', '固定搭配', '时态一致'],
+    reason: '对相关语法规则记混了，用成了形似但用法不同的另一种形式，句子结构或搭配不符合规则。',
+    review: ['把易混的规则整理成对照表，各配一个例句',
+             '先找句子的主语和谓语，再判断时态和单复数',
+             '写完通读一遍，检查时态、主谓一致和固定搭配'],
+    practice: '用上一般现在时和一般过去时各写一个句子，并标出时间状语。' },
+  { re: /极限|导数|积分|矩阵|线性/,
+    type: '方法未完成', kp: ['解题思路', '步骤完整性'],
+    reason: '前面思路是对的，但中间某一步没有算完就下了结论，缺少关键步骤或最后的化简。',
+    review: ['每写完一步问自己：这一步用了什么公式、要达到什么目的',
+             '做完回看题目，确认问的是值、范围还是表达式'],
+    practice: '把这道题不看答案重新完整做一遍，写出每一步依据。' }
+];
+
+function demoAnalyze(form) {
+  const text = form.subject + ' ' + form.question + ' ' + form.myAnswer + ' ' + (form.remark || '') + ' ' + (form.tags || []).join(' ');
+  const rule = DEMO_RULES.find(r => r.re.test(text));
+  if (rule) {
+    return {
+      errorType: rule.type,
+      knowledgePoints: rule.kp.slice(),
+      reason: rule.reason,
+      reviewPoints: rule.review.slice(),
+      practice: rule.practice
+    };
+  }
+  const kp = SUBJECT_KP[form.subject] || SUBJECT_KP['其他'];
+  return {
+    errorType: '其他',
+    knowledgePoints: kp.slice(),
+    reason: '演示模式下无法自动判断具体错在哪一步。建议对照教材例题，把自己的作答一步一步重新看一遍，标出第一次和正确步骤不一样的地方，那里通常就是错因。',
+    reviewPoints: ['把题目涉及的定义和公式先默写一遍，再对照课本',
+                   '不看答案把这道题重做一遍，写完再逐步检查',
+                   '把这类题的典型例题整理到错题本，考前集中看'],
+    practice: '找一道同类型的基础题，不看答案完整做一遍后再对照步骤。'
+  };
+}
+
+/* =========================================================
+ * 视图一：错题录入
+ * ========================================================= */
+let pending = null;            /* 当前等待保存的分析结果 { item, analysis, cost } */
+
+function showFormError(msg) {
+  const el = $('formError');
+  if (!msg) { el.classList.remove('show'); el.textContent = ''; return; }
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+function readForm() {
+  return {
+    subject: $('subject').value,
+    question: $('question').value.trim(),
+    myAnswer: $('myAnswer').value.trim(),
+    remark: $('remark').value.trim(),
+    tags: $('tags').value.split(/[,，]/).map(s => s.trim()).filter(Boolean).slice(0, 6)
+  };
+}
+
+function setResultEmpty() {
+  $('resultBody').innerHTML = '';
+  const div = document.createElement('div');
+  div.className = 'empty';
+  div.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path></svg>' +
+                  '在左侧填写题目和作答，点击「AI 帮我分析」<br>分析结果会显示在这里';
+  $('resultBody').appendChild(div);
+}
+
+function setResultLoading(demo) {
+  document.querySelectorAll('#resultCard .js-badge').forEach(x => x.remove());
+  $('resultBody').innerHTML = '<div class="empty"><div class="spinner"></div><div>' +
+    (demo ? '演示模式：正在生成示例分析…' : '大模型正在分析，请稍候…') + '</div></div>';
+}
+
+function setResultError(msg, raw) {
+  let html = '<div class="form-error show" style="margin-bottom:0">' + escapeHtml(msg) + '</div>';
+  if (raw) {
+    html += '<div style="margin-top:10px;color:#6b7280;font-size:12.5px">模型原文（可复制后重新点击分析）：</div>' +
+            '<div class="raw-box">' + escapeHtml(raw) + '</div>';
+  }
+  html += '<div class="hint">已填写的表单内容会保留，无需重新输入。</div>';
+  $('resultBody').innerHTML = html;
+}
+
+function renderResult(analysis, cost, opts) {
+  opts = opts || {};
+  document.querySelectorAll('#resultCard .js-badge').forEach(x => x.remove());
+  const head = document.querySelector('#resultCard .result-head');
+  if (opts.demo) {
+    const d = document.createElement('span');
+    d.className = 'badge badge-demo js-badge';
+    d.style.marginLeft = 'auto';
+    d.textContent = '演示模式';
+    head.appendChild(d);
+  }
+  const b = document.createElement('span');
+  b.className = 'badge badge-warn js-badge';
+  if (!opts.demo) b.style.marginLeft = 'auto';
+  b.textContent = '错误类型：' + analysis.errorType;
+  head.appendChild(b);
+
+  let html = '';
+  html += '<div class="sec"><div class="st"><span class="dot"></span>考查知识点</div><div>' +
+          (analysis.knowledgePoints.length
+            ? analysis.knowledgePoints.map(k => '<span class="tag">' + escapeHtml(k) + '</span>').join('')
+            : '<span class="tag">未识别</span>') + '</div></div>';
+  html += '<div class="sec"><div class="st"><span class="dot"></span>错误原因分析</div><p>' + escapeHtml(analysis.reason) + '</p></div>';
+  html += '<div class="sec"><div class="st"><span class="dot"></span>复习要点</div>' +
+          (analysis.reviewPoints.length
+            ? '<ol>' + analysis.reviewPoints.map(p => '<li>' + escapeHtml(p) + '</li>').join('') + '</ol>'
+            : '<p>模型未返回复习要点。</p>') + '</div>';
+  if (analysis.practice) {
+    html += '<div class="sec"><div class="st"><span class="dot"></span>巩固练习</div><div class="qbox">' + escapeHtml(analysis.practice) + '</div></div>';
+  }
+  html += '<div class="result-foot">' + (opts.demo
+      ? '演示模式：结果由本地规则生成，未调用大模型 · 耗时 ' + cost.toFixed(1) + ' 秒 · 仅供参考'
+      : '本次分析耗时 ' + cost.toFixed(1) + ' 秒 · 结果仅供参考，请对照教材核对') + '</div>';
+  $('resultBody').innerHTML = html;
+}
+
+async function onAnalyze() {
+  showFormError('');
+  const form = readForm();
+  if (!form.question || !form.myAnswer) {
+    showFormError('请填写「题目内容」和「我的答案 / 错误过程」后再点击分析。');
+    if (!form.question) $('question').focus(); else $('myAnswer').focus();
+    return;
+  }
+  const cfg = getConfig();
+  const useDemo = !cfg.apiKey;
+
+  pending = null;
+  $('saveBtn').disabled = true;
+  $('analyzeBtn').disabled = true;
+  $('analyzeBtn').textContent = '分析中…';
+  setResultLoading(useDemo);
+
+  const t0 = performance.now();
+  let res;
+  if (useDemo) {
+    await new Promise(r => setTimeout(r, 450));
+    res = { ok: true, data: demoAnalyze(form) };
+  } else {
+    res = await analyzeQuestion(form, cfg);
+  }
+  const cost = (performance.now() - t0) / 1000;
+
+  $('analyzeBtn').disabled = false;
+  $('analyzeBtn').textContent = 'AI 帮我分析';
+
+  if (!res.ok) {
+    setResultError(res.msg || '分析失败，请稍后重试。', res.raw);
+    return;
+  }
+  pending = { form: form, analysis: res.data, cost: cost };
+  renderResult(res.data, cost, { demo: useDemo });
+  $('saveBtn').disabled = false;
+}
+
+function onSave() {
+  if (!pending) return;
+  const now = new Date();
+  const item = {
+    id: 'wq' + now.getTime(),
+    subject: pending.form.subject,
+    question: pending.form.question,
+    myAnswer: pending.form.myAnswer,
+    remark: pending.form.remark,
+    tags: pending.form.tags,
+    analysis: pending.analysis,
+    createdAt: formatTime(now)
+  };
+  saveItem(item);
+  pending = null;
+  $('saveBtn').disabled = true;
+
+  /* 清空表单，回到初始状态 */
+  $('question').value = '';
+  $('myAnswer').value = '';
+  $('remark').value = '';
+  $('tags').value = '';
+  const badge = document.querySelector('.badge-warn.js-badge');
+  if (badge) badge.remove();
+  setResultEmpty();
+  renderBook();
+  renderStats();
+  toast('已保存到错题本，可在「错题本」中查看');
+}
+
+function onClear() {
+  $('question').value = '';
+  $('myAnswer').value = '';
+  $('remark').value = '';
+  $('tags').value = '';
+  pending = null;
+  $('saveBtn').disabled = true;
+  showFormError('');
+  const badge = document.querySelector('.badge-warn.js-badge');
+  if (badge) badge.remove();
+  setResultEmpty();
+}
+
+/* =========================================================
+ * 视图二：错题本
+ * ========================================================= */
+let currentFilter = '全部';
+let keyword = '';
+const expanded = new Set();
+
+function renderChips(items) {
+  const counts = {};
+  items.forEach(it => { counts[it.subject] = (counts[it.subject] || 0) + 1; });
+  const order = SUBJECTS.filter(s => counts[s]).concat(Object.keys(counts).filter(s => !SUBJECTS.includes(s)));
+  let html = '<button type="button" class="chip' + (currentFilter === '全部' ? ' on' : '') + '" data-f="全部">全部 ' + items.length + '</button>';
+  order.forEach(s => {
+    html += '<button type="button" class="chip' + (currentFilter === s ? ' on' : '') + '" data-f="' + escapeHtml(s) + '">' +
+            escapeHtml(s) + ' ' + counts[s] + '</button>';
+  });
+  $('subjectChips').innerHTML = html;
+  $('subjectChips').querySelectorAll('.chip').forEach(btn => {
+    btn.onclick = () => { currentFilter = btn.dataset.f; renderBook(); };
+  });
+}
+
+function matchKeyword(it, kw) {
+  if (!kw) return true;
+  const k = kw.toLowerCase();
+  const fields = [it.question, it.remark, (it.tags || []).join(' '), it.analysis.errorType,
+                  (it.analysis.knowledgePoints || []).join(' ')].join(' ').toLowerCase();
+  return fields.indexOf(k) >= 0;
+}
+
+function renderBook() {
+  const items = loadItems();
+  if (currentFilter !== '全部' && !items.some(it => it.subject === currentFilter)) currentFilter = '全部';
+  renderChips(items);
+
+  const list = items.filter(it => (currentFilter === '全部' || it.subject === currentFilter) && matchKeyword(it, keyword.trim()));
+  const box = $('bookList');
+
+  if (!items.length) {
+    box.innerHTML = '<div class="card"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>还没有错题，去「错题录入」添加第一道吧</div></div>';
+    return;
+  }
+  if (!list.length) {
+    box.innerHTML = '<div class="card"><div class="empty">没有找到符合条件（' + escapeHtml(currentFilter === '全部' ? '关键词：' + keyword : currentFilter + ' / ' + keyword) + '）的错题</div></div>';
+    return;
+  }
+
+  box.innerHTML = list.map(it => {
+    const kn = (it.analysis.knowledgePoints || []).slice(0, 2).map(k => '<span class="tag">' + escapeHtml(k) + '</span>').join('');
+    const open = expanded.has(it.id);
+    let detail = '';
+    if (open) {
+      detail = '<div class="detail open">' +
+        '<div class="kv"><b>我的作答：</b>' + escapeHtml(it.myAnswer) + '</div>' +
+        (it.remark ? '<div class="kv"><b>错误原因备注：</b>' + escapeHtml(it.remark) + '</div>' : '') +
+        ((it.tags && it.tags.length) ? '<div class="kv"><b>标签：</b>' + it.tags.map(t => escapeHtml(t)).join('、') + '</div>' : '') +
+        '<div class="kv"><b>错误类型：</b>' + escapeHtml(it.analysis.errorType) + '</div>' +
+        '<div class="kv"><b>错误原因分析：</b>' + escapeHtml(it.analysis.reason) + '</div>' +
+        ((it.analysis.reviewPoints && it.analysis.reviewPoints.length)
+          ? '<div class="kv"><b>复习要点：</b>' + it.analysis.reviewPoints.map((p, i) => (i + 1) + '. ' + escapeHtml(p)).join('；') + '</div>' : '') +
+        (it.analysis.practice ? '<div class="kv"><b>巩固练习：</b>' + escapeHtml(it.analysis.practice) + '</div>' : '') +
+        '</div>';
+    }
+    return '<div class="item">' +
+      '<div class="top"><span class="badge ' + subjectBadgeClass(it.subject) + '">' + escapeHtml(it.subject) + '</span>' + kn +
+      '<span class="date">' + escapeHtml(it.createdAt || '') + '</span></div>' +
+      '<div class="q">' + escapeHtml(it.question) + '</div>' +
+      '<div class="meta">错误类型：' + escapeHtml(it.analysis.errorType) + ' · 复习要点 ' + ((it.analysis.reviewPoints || []).length) + ' 条</div>' +
+      detail +
+      '<div class="ops"><button type="button" class="btn-link js-toggle" data-id="' + escapeHtml(it.id) + '">' + (open ? '收起' : '查看详情') + '</button>' +
+      '<button type="button" class="btn-link danger js-del" data-id="' + escapeHtml(it.id) + '">删除</button></div>' +
+      '</div>';
+  }).join('');
+
+  box.querySelectorAll('.js-toggle').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.id;
+      if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
+      renderBook();
+    };
+  });
+  box.querySelectorAll('.js-del').forEach(btn => {
+    btn.onclick = () => {
+      if (!confirm('确定删除这道错题吗？删除后无法恢复。')) return;
+      deleteItem(btn.dataset.id);
+      expanded.delete(btn.dataset.id);
+      renderBook();
+      renderStats();
+      toast('已删除');
+    };
+  });
+}
+
+/* =========================================================
+ * 视图三：复习统计
+ * ========================================================= */
+function countKnowledge(items) {                     /* 统计高频知识点 */
+  const map = {};
+  items.forEach(it => (it.analysis.knowledgePoints || []).forEach(k => { map[k] = (map[k] || 0) + 1; }));
+  return Object.entries(map).sort((a, b) => b[1] - a[1]);
+}
+
+function renderBars(el, rows, emptyText) {
+  if (!rows.length) { el.innerHTML = '<div class="empty" style="padding:16px">' + escapeHtml(emptyText) + '</div>'; return; }
+  const max = rows[0][1] || 1;
+  el.innerHTML = rows.map(([name, n]) => {
+    const w = Math.max(8, Math.round(n / max * 100));
+    return '<div class="bar-row"><span class="name">' + escapeHtml(name) + '</span>' +
+           '<div class="bar-track"><div class="bar-fill" style="width:' + w + '%"></div></div>' +
+           '<span class="val">' + n + ' 次</span></div>';
+  }).join('');
+}
+
+function renderStats() {
+  const items = loadItems();
+  const total = items.length;
+  const subjects = new Set(items.map(it => it.subject));
+  const kp = countKnowledge(items);
+  const calc = items.filter(it => it.analysis.errorType === '计算失误').length;
+
+  $('kTotal').textContent = total;
+  $('kSubjects').textContent = subjects.size;
+  $('kPoints').textContent = kp.length;
+  $('kCalc').textContent = total ? Math.round(calc / total * 1000) / 10 + '%' : '0%';
+
+  const top = kp.slice(0, 5);
+  renderBars($('pointBars'), top, '暂无知识点数据');
+  $('pointNote').textContent = kp.length > 5 ? '仅显示出现次数最多的前 5 个知识点，共 ' + kp.length + ' 个。' : '';
+
+  const subjectCount = {};
+  items.forEach(it => { subjectCount[it.subject] = (subjectCount[it.subject] || 0) + 1; });
+  const subjectRows = Object.entries(subjectCount).sort((a, b) => b[1] - a[1]);
+  renderBars($('subjectBars'), subjectRows, '暂无学科数据');
+
+  if (!total) {
+    $('tipBox').textContent = '还没有错题数据，先去录入几道错题吧。';
+  } else if (!kp.length) {
+    $('tipBox').textContent = '已录入 ' + total + ' 道错题。建议把每道错题的错因看一遍，再回到课本对应小节。';
+  } else {
+    const names = kp.slice(0, 2).map(x => '「' + x[0] + '」').join('、');
+    $('tipBox').textContent = '建议本周优先复习出现次数最多的 ' + names + '。考前再把这几道错题的原文和作答过程回看一遍。';
+  }
+}
+
+/* =========================================================
+ * 设置弹窗
+ * ========================================================= */
+function openSettings() {
+  const cfg = getConfig();
+  $('cfgKey').value = cfg.apiKey;
+  $('cfgUrl').value = cfg.apiUrl;
+  $('cfgModel').value = cfg.model;
+  $('cfgKey').type = 'password';
+  $('toggleKey').textContent = '显示';
+  $('settingsMask').classList.add('show');
+}
+function closeSettings() { $('settingsMask').classList.remove('show'); }
+
+function onSaveSettings() {
+  const cfg = {
+    apiKey: $('cfgKey').value.trim(),
+    apiUrl: $('cfgUrl').value.trim() || DEFAULT_CFG.apiUrl,
+    model: $('cfgModel').value.trim() || DEFAULT_CFG.model
+  };
+  if (!/^https?:\/\//.test(cfg.apiUrl)) {
+    toast('接口地址需要以 http:// 或 https:// 开头');
+    return;
+  }
+  saveConfig(cfg);
+  closeSettings();
+  showFormError('');
+  refreshModeTip();
+  toast(cfg.apiKey ? '设置已保存，将调用真实大模型' : '未填 API Key，已切换为演示模式');
+}
+
+/* =========================================================
+ * 路由（hash）与初始化
+ * ========================================================= */
+function switchPage(name) {
+  const pages = ['entry', 'book', 'stats'];
+  if (!pages.includes(name)) name = 'entry';
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.dataset.page === name));
+  const sec = $('page-' + name);
+  if (sec) sec.classList.add('active');
+  if (name === 'book') renderBook();
+  if (name === 'stats') renderStats();
+}
+function route() {
+  const m = (location.hash || '').match(/^#\/(entry|book|stats)/);
+  switchPage(m ? m[1] : 'entry');
+}
+
+function refreshModeTip() {
+  const cfg = getConfig();
+  $('modeTip').style.display = cfg.apiKey ? 'none' : 'block';
+}
+
+$('sampleBtn').onclick = () => {
+  $('subject').value = 'C 语言';
+  $('question').value = '求一维数组中最大元素及其下标';
+  $('myAnswer').value = 'for(i=1;i<=n;i++) if(a[i]>max) max=a[i];';
+  $('remark').value = '没有记录下标';
+  $('tags').value = '数组,打擂台';
+  showFormError('');
+  pending = null;
+  $('saveBtn').disabled = true;
+  setResultEmpty();
+  toast('已填入示例题，点「AI 帮我分析」试试');
+};
+
+$('settingsBtn').onclick = openSettings;
+$('cancelSettings').onclick = closeSettings;
+$('saveSettings').onclick = onSaveSettings;
+$('settingsMask').onclick = e => { if (e.target === $('settingsMask')) closeSettings(); };
+$('toggleKey').onclick = () => {
+  const inp = $('cfgKey');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  $('toggleKey').textContent = show ? '隐藏' : '显示';
+};
+$('analyzeBtn').onclick = onAnalyze;
+$('saveBtn').onclick = onSave;
+$('clearBtn').onclick = onClear;
+$('searchInput').oninput = e => { keyword = e.target.value; renderBook(); };
+
+window.addEventListener('hashchange', route);
+window.addEventListener('storage', () => { renderBook(); renderStats(); });
+
+route();
+refreshModeTip();
+renderBook();
+renderStats();
+</script>
+</body>
+</html>
